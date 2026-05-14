@@ -63,7 +63,7 @@ Then connect WhatsApp:
 - Current API:
   - `GET /health` — unauthenticated liveness probe
   - `GET /ui` — unauthenticated static local UI shell; data calls still require bearer token
-  - `GET /status` — authenticated bridge status (`Authorization: Bearer ...`)
+  - `GET /status` — authenticated bridge status (`Authorization: Bearer <token>`)
   - `GET /chats?limit=50&offset=0` — authenticated chat list
   - `GET /chats/:jid/messages?limit=50&before=unixTs` — authenticated messages for one chat
 
