@@ -1,0 +1,44 @@
+adapter:
+  type: baileys          # only option in MVP; future: waba
+  authDir: ./data/auth
+
+database:
+  path: ./data/bridge.db
+  storeRaw: false        # if true, original WA JSON stored in messages.raw_json
+
+api:
+  host: 127.0.0.1        # WARN if changed to 0.0.0.0
+  port: 3000
+  bearerToken: ""        # auto-generated + printed on first run if empty
+
+privacy:
+  includeFromMe: false   # if true, also store messages sent by this account (bridge can NEVER send)
+  allowlist:
+    enabled: false
+    jids: []             # ["1234567890@s.whatsapp.net", "12345-67890@g.us"]
+  redaction:
+    enabled: true
+    builtinRules:
+      creditCard: false  # opt-in
+      ssn: false
+      phoneNumbers: false
+    customRules: []
+    # - name: myRule
+    #   pattern: 'regex here'
+
+media:
+  download: false        # auto-download incoming media
+  storagePath: ./data/media
+  maxSizeMb: 50
+
+webhook:
+  enabled: false
+  url: ""                # required when enabled is true
+  secret: ""             # HMAC signing key — required when enabled is true; treat as password
+  events: [message.new]
+  retryAttempts: 3
+  timeoutMs: 5000
+
+log:
+  level: info            # trace | debug | info | warn | error
+  pretty: false          # true for local dev (pino-pretty)
