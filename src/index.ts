@@ -1,6 +1,6 @@
 import { loadConfig } from './config/loader.js';
 import { createDb } from './db/client.js';
-import { insertMessage } from './db/repository.js';
+import { insertMessage, upsertChat } from './db/repository.js';
 import { BaileysAdapter } from './adapters/baileys/index.js';
 import { processMessage } from './pipeline/index.js';
 import { BridgeEventBus } from './events.js';
@@ -19,7 +19,11 @@ async function main() {
   const eventBus = new BridgeEventBus();
 
   // 4. Create adapter
-  const adapter = new BaileysAdapter(config.adapter.authDir);
+  const adapter = new BaileysAdapter(config.adapter.authDir, config.adapter.syncFullHistory);
+
+  if (config.adapter.syncFullHistory) {
+    logger.info('Full history sync enabled — historical chats and messages will be imported on first connection');
+  }
 
   // 5. Wire adapter → pipeline → eventBus → DB persistence
   adapter.on('message', (rawEvent) => {
@@ -37,6 +41,19 @@ async function main() {
       logger.debug({ id: msg.id, chatJid: msg.chatJid }, 'Message ingested');
     } catch (err) {
       logger.error({ err, id: msg.id }, 'Failed to persist message');
+    }
+  });
+
+  adapter.on('chat.update', (chatEvent) => {
+    try {
+      upsertChat(db, {
+        jid: chatEvent.jid,
+        name: chatEvent.name,
+        type: chatEvent.isGroup ? 'group' : 'individual',
+      });
+      logger.debug({ jid: chatEvent.jid }, 'Chat upserted');
+    } catch (err) {
+      logger.error({ err, jid: chatEvent.jid }, 'Failed to upsert chat');
     }
   });
 

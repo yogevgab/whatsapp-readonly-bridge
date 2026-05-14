@@ -13,12 +13,14 @@ import logger from '../../logger.js';
 
 export class BaileysAdapter extends EventEmitter implements WhatsAppAdapter {
   private authDir: string;
+  private syncFullHistory: boolean;
   private status: ConnectionStatus = 'connecting';
   private socket: ReturnType<typeof makeWASocket> | null = null;
 
-  constructor(authDir: string) {
+  constructor(authDir: string, syncFullHistory = false) {
     super();
     this.authDir = authDir;
+    this.syncFullHistory = syncFullHistory;
   }
 
   getStatus(): ConnectionStatus {
@@ -33,6 +35,7 @@ export class BaileysAdapter extends EventEmitter implements WhatsAppAdapter {
       version,
       auth: state,
       printQRInTerminal: false, // we handle QR ourselves
+      syncFullHistory: this.syncFullHistory,
       logger: logger.child({ module: 'baileys' }) as Parameters<typeof makeWASocket>[0]['logger'],
     });
 
@@ -80,6 +83,35 @@ export class BaileysAdapter extends EventEmitter implements WhatsAppAdapter {
 
         const chatName = chatJid; // best effort — proper name resolution needs contact store
         const raw = mapBaileysMessage(msg, chatJid, chatName);
+        if (raw) {
+          this.emit('message', raw);
+        }
+      }
+    });
+
+    // Replay historical chats and messages when syncFullHistory is enabled.
+    // Baileys fires this event once (or in batches) after the first connection.
+    this.socket.ev.on('messaging-history.set', ({ chats: historyChats, messages: historyMsgs }) => {
+      logger.info(
+        { chats: historyChats.length, messages: historyMsgs.length },
+        'Replaying history from WhatsApp'
+      );
+
+      for (const chat of historyChats) {
+        const event: RawChatEvent = {
+          jid: chat.id,
+          name: chat.name ?? chat.id,
+          isGroup: chat.id.endsWith('@g.us'),
+          lastMessageAt: null,
+        };
+        this.emit('chat.update', event);
+      }
+
+      for (const msg of historyMsgs) {
+        const chatJid = msg.key.remoteJid ?? '';
+        if (!chatJid) continue;
+
+        const raw = mapBaileysMessage(msg, chatJid, chatJid);
         if (raw) {
           this.emit('message', raw);
         }

@@ -4,6 +4,7 @@ const AdapterConfigSchema = z
   .object({
     type: z.enum(['baileys']).default('baileys'),
     authDir: z.string().default('./data/auth'),
+    syncFullHistory: z.boolean().default(true),
   })
   .default({});
 
@@ -47,7 +48,7 @@ const RedactionConfigSchema = z
 
 const PrivacyConfigSchema = z
   .object({
-    includeFromMe: z.boolean().default(false),
+    includeFromMe: z.boolean().default(true),
     allowlist: AllowlistConfigSchema,
     redaction: RedactionConfigSchema,
   })

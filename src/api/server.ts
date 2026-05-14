@@ -7,6 +7,8 @@ import type { BridgeEventBus } from '../events.js';
 import { createAuthHook } from './middleware/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { statusRoutes } from './routes/status.js';
+import { chatRoutes } from './routes/chats.js';
+import { uiRoutes } from './routes/ui.js';
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -49,6 +51,8 @@ export function createServer(opts: {
   // Register routes
   void fastify.register(healthRoutes);
   void fastify.register(statusRoutes, { adapter, db });
+  void fastify.register(chatRoutes, { db });
+  void fastify.register(uiRoutes);
 
   return fastify;
 }

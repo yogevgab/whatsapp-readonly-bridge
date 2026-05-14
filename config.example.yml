@@ -1,6 +1,7 @@
 adapter:
   type: baileys          # only option in MVP; future: waba
   authDir: ./data/auth
+  syncFullHistory: true  # request full chat history on first connection (default: true)
 
 database:
   path: ./data/bridge.db
@@ -12,7 +13,7 @@ api:
   bearerToken: ""        # auto-generated + printed on first run if empty
 
 privacy:
-  includeFromMe: false   # if true, also store messages sent by this account (bridge can NEVER send)
+  includeFromMe: true    # store your sent messages too, for complete read-only history (bridge can NEVER send)
   allowlist:
     enabled: false
     jids: []             # ["1234567890@s.whatsapp.net", "12345-67890@g.us"]

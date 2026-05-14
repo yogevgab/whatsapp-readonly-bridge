@@ -28,8 +28,13 @@ export function createAuthHook(config: Config) {
     request: FastifyRequest,
     reply: FastifyReply
   ): Promise<void> {
-    // Skip auth for health check
-    if (request.url === '/health' || request.url.startsWith('/health?')) {
+    // Skip auth for health check and the read-only web UI page
+    if (
+      request.url === '/health' ||
+      request.url.startsWith('/health?') ||
+      request.url === '/ui' ||
+      request.url.startsWith('/ui?')
+    ) {
       return;
     }
 

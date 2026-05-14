@@ -8,16 +8,18 @@ describe('ConfigSchema validation', () => {
     if (result.success) {
       expect(result.data.api.port).toBe(3000);
       expect(result.data.api.host).toBe('127.0.0.1');
-      expect(result.data.privacy.includeFromMe).toBe(false);
+      expect(result.data.adapter.syncFullHistory).toBe(true);
+      expect(result.data.privacy.includeFromMe).toBe(true);
       expect(result.data.webhook.enabled).toBe(false);
     }
   });
 
-  it('includeFromMe defaults to false', () => {
+  it('defaults to full read-only history capture', () => {
     const result = ConfigSchema.safeParse({});
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.privacy.includeFromMe).toBe(false);
+      expect(result.data.adapter.syncFullHistory).toBe(true);
+      expect(result.data.privacy.includeFromMe).toBe(true);
     }
   });
 
